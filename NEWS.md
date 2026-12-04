@@ -1,6 +1,7 @@
 ## Version `4.0.8` (04.12.2026)
 ### Changes:
 * Spring Boot 4.1.3, jwks-rsa 0.24.2, resteasy 6.2.20 fixing vulns ([APPPOCTOOL-115](https://folio-org.atlassian.net/browse/APPPOCTOOL-115))
+* Use spring-boot-dependencies `<dependencyManagement>` ([APPPOCTOOL-116](https://folio-org.atlassian.net/jira/browse/APPPOCTOOL-116))
 
 ## Version `4.0.7` (22.10.2026)
 ### Changes:
