@@ -11,7 +11,7 @@
   <artifactId>folio-security</artifactId>
 
   <properties>
-    <spring-cloud-bom.version>2025.1.4</spring-cloud-bom.version>
+    <spring-cloud-bom.version>2026.0.0</spring-cloud-bom.version>
     <jwks-rsa.version>0.24.2</jwks-rsa.version>
 
     <sonar.exclusions>
