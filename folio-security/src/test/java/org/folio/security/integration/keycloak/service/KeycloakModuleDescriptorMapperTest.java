@@ -4,14 +4,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.folio.test.TestUtils.parse;
 import static org.folio.test.TestUtils.readString;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import org.folio.common.domain.model.InterfaceDescriptor;
 import org.folio.common.domain.model.ModuleDescriptor;
+import org.folio.common.domain.model.RoutingEntry;
 import org.folio.test.types.UnitTest;
 import org.junit.jupiter.api.Test;
 import org.keycloak.representations.idm.authorization.ResourceRepresentation;
 import org.keycloak.representations.idm.authorization.ScopeRepresentation;
+import org.springframework.http.HttpMethod;
 
 @UnitTest
 class KeycloakModuleDescriptorMapperTest {
@@ -97,6 +101,30 @@ class KeycloakModuleDescriptorMapperTest {
 
     var resources = actual.getResourceServer().getResources();
     assertThat(resources).isEmpty();
+  }
+
+  @Test
+  void map_positive_resourceServerScopesMirrorAllHttpMethods() {
+    var actual = mapper.map(EMPTY_MD, false);
+
+    var scopeNames = actual.getResourceServer().getScopes().stream().map(ScopeRepresentation::getName).toList();
+    var httpMethodNames = Arrays.stream(HttpMethod.values()).map(HttpMethod::name).toList();
+    assertThat(scopeNames).containsExactlyElementsOf(httpMethodNames);
+  }
+
+  @Test
+  void map_positive_explicitQueryMethodAssociatedWithResourceScope() {
+    var descriptor = new ModuleDescriptor().id("mod-foo-1.0.0").provides(List.of(
+      new InterfaceDescriptor().id("foo").version("1.0").handlers(List.of(
+        new RoutingEntry().methods(List.of("QUERY")).path("/entities/query")))));
+
+    var actual = mapper.map(descriptor, false);
+
+    var resource = actual.getResourceServer().getResources().stream()
+      .filter(r -> "/entities/query".equals(r.getName()))
+      .findFirst()
+      .orElseThrow();
+    assertThat(resource.getScopes()).extracting(ScopeRepresentation::getName).containsExactly("QUERY");
   }
 
   private static ResourceRepresentation resource(String name, List<String> folioPermissions, List<String> scopes) {

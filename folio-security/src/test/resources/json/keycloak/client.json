@@ -231,6 +231,9 @@
       },
       {
         "name": "TRACE"
+      },
+      {
+        "name": "QUERY"
       }
     ]
   }
