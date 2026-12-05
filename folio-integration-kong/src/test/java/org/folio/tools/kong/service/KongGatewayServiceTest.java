@@ -191,7 +191,7 @@ class KongGatewayServiceTest {
       assertThat(routeCaptor.getAllValues()).hasSize(5).isEqualTo(List.of(
         route(List.of("GET"), "^/entities/([^/]+)$", "test1-2.0"),
         route(List.of("PUT"), "^/entities/([^/]+)/sub-entities$", "test1-2.0"),
-        route(List.of("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "TRACE"),
+        route(List.of("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "TRACE", "QUERY"),
           "^/entities/sub-entities(.*)$", 0, "test1-2.0", MOD_ID),
         route(List.of("PUT"), "/tests/1", 1, "test1-2.0", MOD_ID),
         route(List.of("GET"), "/test2-entities", 1, "test2-1.0", MOD_ID)));
@@ -253,7 +253,7 @@ class KongGatewayServiceTest {
       assertThat(routeCaptor.getAllValues()).hasSize(5).isEqualTo(List.of(
         route(List.of("GET"), "^/entities/([^/]+)$", "test1-2.0"),
         route(List.of("PUT"), "^/entities/([^/]+)/sub-entities$", "test1-2.0"),
-        route(List.of("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "TRACE"),
+        route(List.of("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "TRACE", "QUERY"),
           "^/entities/sub-entities(.*)$", 0, "test1-2.0", MOD_ID),
         route(List.of("PUT"), "/tests/1", 1, "test1-2.0", MOD_ID),
         route(List.of("GET"), "/test2-entities", 1, "test2-1.0", MOD_ID)));
