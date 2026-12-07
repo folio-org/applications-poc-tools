@@ -91,6 +91,16 @@
         <scope>import</scope>
       </dependency>
 
+      <!-- Remove zstd-jni when kafka-clients ships with zstd-jni >= 1.5.7-29
+        https://github.com/luben/zstd-jni/security
+        https://github.com/luben/zstd-jni/security/advisories/GHSA-cxw8-j6xv-42hc
+      -->
+      <dependency>
+        <groupId>com.github.luben</groupId>
+        <artifactId>zstd-jni</artifactId>
+        <version>1.5.7-29</version>
+      </dependency>
+
       <!-- Test dependencies -->
 
       <dependency>
