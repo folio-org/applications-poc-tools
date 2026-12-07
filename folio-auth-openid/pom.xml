@@ -15,7 +15,7 @@
     <sonar.exclusions>
       src/main/java/**/configuration/**/*
     </sonar.exclusions>
-    <parsson.version>1.1.7</parsson.version>
+    <parsson.version>1.1.9</parsson.version>
   </properties>
 
   <dependencies>
