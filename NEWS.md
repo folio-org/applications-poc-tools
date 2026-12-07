@@ -4,6 +4,7 @@
 * Use spring-boot-dependencies `<dependencyManagement>` ([APPPOCTOOL-116](https://folio-org.atlassian.net/jira/browse/APPPOCTOOL-116))
 * parsson 1.1.9 fixing CVE-2026-9563 DoS ([APPPOCTOOL-118](https://folio-org.atlassian.net/jira/browse/APPPOCTOOL-118))
 * zstd-jni 1.5.7-29 fixing vulns ([APPPOCTOOL-119](https://folio-org.atlassian.net/jira/browse/APPPOCTOOL-119))
+* snappy-java 1.1.10.12 fixing vulns ([APPPOCTOOL-120](https://folio-org.atlassian.net/browse/APPPOCTOOL-120))
 
 ## Version `4.0.7` (22.10.2026)
 ### Changes:
