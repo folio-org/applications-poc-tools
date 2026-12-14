@@ -69,4 +69,40 @@ class ApplicationDescriptorTest {
         .satisfies(violation -> assertThat(violation.getPropertyPath()).hasToString("scope"));
     }
   }
+
+  @Test
+  void coreEntitlement_positive_defaultsToFalseWhenAbsent() {
+    var descriptor = mapper.readValue("{\"name\": \"app-test\", \"version\": \"1.0.0\"}",
+      ApplicationDescriptor.class);
+
+    assertThat(descriptor.isCoreEntitlement()).isFalse();
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  void coreEntitlement_positive_fluentSetter(boolean value) {
+    var descriptor = new ApplicationDescriptor("app-test", "1.0.0");
+
+    var result = descriptor.coreEntitlement(value);
+
+    assertThat(result).isSameAs(descriptor);
+    assertThat(descriptor.isCoreEntitlement()).isEqualTo(value);
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  void coreEntitlement_positive_roundTrip(boolean value) {
+    var descriptor = mapper.readValue("{\"name\": \"app-test\", \"version\": \"1.0.0\", "
+      + "\"coreEntitlement\": " + value + "}", ApplicationDescriptor.class);
+    var roundTrip = mapper.readValue(mapper.writeValueAsString(descriptor), ApplicationDescriptor.class);
+
+    assertThat(roundTrip.isCoreEntitlement()).isEqualTo(value);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"\"yes\"", "[]", "{}", "1.5"})
+  void coreEntitlement_negative_nonBooleanValue(String value) {
+    assertThatThrownBy(() -> mapper.readValue("{\"coreEntitlement\": " + value + "}", ApplicationDescriptor.class))
+      .isInstanceOf(RuntimeException.class);
+  }
 }
