@@ -25,6 +25,7 @@
 * Use `KC_CLIENT_TLS_*` environment variables in the JWKS client (APPPOCTOOL-104)
 * Remove references to usage regular keyword using tenant keyword for applications scope (EUREKA-938)
 * Use spring-boot-starter-parent versions (APPPOCTOOL-117)
+* Add `coreEntitlement` application descriptor property to `ApplicationDescriptor` in `folio-backend-common` (boolean, default `false`) (EUREKA-941)
 -------
 
 ## Version `v4.0.0` (14.04.2026)

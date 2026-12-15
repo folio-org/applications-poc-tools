@@ -22,6 +22,7 @@ public class ApplicationDescriptor implements Artifact {
   @Valid private List<ModuleDescriptor> uiModuleDescriptors = new ArrayList<>();
   private String platform;
   private ApplicationScope scope = ApplicationScope.TENANT;
+  private boolean coreEntitlement;
   @Valid private List<Dependency> dependencies = new ArrayList<>();
   private ApplicationDeployment deployment;
   private AnyDescriptor metadata;
@@ -146,6 +147,11 @@ public class ApplicationDescriptor implements Artifact {
 
   public ApplicationDescriptor scope(ApplicationScope scope) {
     this.scope = scope;
+    return this;
+  }
+
+  public ApplicationDescriptor coreEntitlement(boolean coreEntitlement) {
+    this.coreEntitlement = coreEntitlement;
     return this;
   }
 
