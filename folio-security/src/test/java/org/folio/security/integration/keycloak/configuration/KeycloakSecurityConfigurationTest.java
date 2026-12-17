@@ -59,7 +59,7 @@ class KeycloakSecurityConfigurationTest {
   @Test
   void authorizationService_positive() {
     var result = configuration.authorizationService(keycloakAuthClient, new RoutingEntryMatcher(descriptorProvider),
-      jsonWebTokenParser, environment, urlPathHelper);
+      jsonWebTokenParser, environment, urlPathHelper, objectMapper);
 
     assertThat(result).isNotNull().isInstanceOf(KeycloakAuthorizationService.class);
   }

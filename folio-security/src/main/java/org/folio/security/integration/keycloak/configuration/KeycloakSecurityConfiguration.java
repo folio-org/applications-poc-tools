@@ -41,8 +41,9 @@ public class KeycloakSecurityConfiguration {
   @Bean
   public KeycloakAuthorizationService authorizationService(KeycloakAuthClient keycloakClient,
     RoutingEntryMatcher routingEntryMatcher, JsonWebTokenParser jsonWebTokenParser,
-    Environment environment, UrlPathHelper urlPathHelper) {
-    var service = new KeycloakAuthorizationService(properties, keycloakClient, routingEntryMatcher, jsonWebTokenParser);
+    Environment environment, UrlPathHelper urlPathHelper, ObjectMapper objectMapper) {
+    var service = new KeycloakAuthorizationService(properties, keycloakClient, routingEntryMatcher, jsonWebTokenParser,
+      objectMapper);
     service.setEnvironment(environment);
     service.setUrlPathHelper(urlPathHelper);
     return service;
