@@ -1,11 +1,13 @@
 package org.folio.security.integration.keycloak.service;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Collections.emptyList;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.folio.common.utils.OkapiHeaders.TENANT;
 import static org.folio.security.configuration.SecurityConfiguration.ROUTER_PREFIX_PROPERTY;
 import static org.folio.test.TestConstants.TENANT_ID;
+import static org.folio.test.TestUtils.OBJECT_MAPPER;
 import static org.keycloak.OAuth2Constants.UMA_GRANT_TYPE;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
@@ -31,17 +33,23 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.util.UrlPathHelper;
+import tools.jackson.databind.ObjectMapper;
 
 @UnitTest
 @ExtendWith({MockitoExtension.class, OutputCaptureExtension.class})
@@ -61,6 +69,7 @@ class KeycloakAuthorizationServiceTest {
   @Mock private KeycloakAuthClient keycloakClient;
   @Mock private RoutingEntryMatcher routingEntryMatcher;
   @Mock private JsonWebTokenParser jsonWebTokenParser;
+  @Spy private ObjectMapper objectMapper = OBJECT_MAPPER;
 
   @Mock private JsonWebToken accessToken;
   @Mock private TokenResponse tokenResponse;
@@ -235,6 +244,46 @@ class KeycloakAuthorizationServiceTest {
     assertThatThrownBy(() -> keycloakAuthorizationService.authorize(httpServletRequest, TOKEN))
       .isInstanceOf(ForbiddenException.class)
       .hasMessage("Access forbidden");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {
+    "{\"error\":\"invalid_grant\",\"error_description\":\"Invalid bearer token\"}",
+    "{\"error\":\"invalid_token\"}"
+  })
+  void authorize_negative_badRequestWithInvalidTokenError(String responseBody) throws ParseException {
+    mockPermissionEvaluationRequest();
+    when(keycloakClient.evaluatePermissions(authRequestParameters(), "Bearer " + TOKEN))
+      .thenThrow(badRequest(responseBody));
+
+    assertThatThrownBy(() -> keycloakAuthorizationService.authorize(httpServletRequest, TOKEN))
+      .isInstanceOf(NotAuthorizedException.class)
+      .hasMessage("Not authorized");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"{\"error\":\"invalid_request\"}", "", "not a json"})
+  void authorize_negative_badRequestWithOtherError(String responseBody) throws ParseException {
+    var exception = badRequest(responseBody);
+    mockPermissionEvaluationRequest();
+    when(keycloakClient.evaluatePermissions(authRequestParameters(), "Bearer " + TOKEN)).thenThrow(exception);
+
+    assertThatThrownBy(() -> keycloakAuthorizationService.authorize(httpServletRequest, TOKEN))
+      .isSameAs(exception);
+  }
+
+  private void mockPermissionEvaluationRequest() throws ParseException {
+    when(properties.getClient()).thenReturn(keycloakClientProperties());
+    when(environment.getProperty(ROUTER_PREFIX_PROPERTY, "")).thenReturn("");
+    when(urlPathHelper.getPathWithinApplication(httpServletRequest)).thenReturn(PATH);
+    when(httpServletRequest.getMethod()).thenReturn(HTTP_METHOD);
+    when(routingEntryMatcher.lookup(HTTP_METHOD, PATH)).thenReturn(Optional.of(routingEntry()));
+    when(jsonWebTokenParser.parse(TOKEN)).thenReturn(accessToken);
+  }
+
+  private static HttpClientErrorException badRequest(String responseBody) {
+    return HttpClientErrorException.create(HttpStatus.BAD_REQUEST, "Bad Request", HttpHeaders.EMPTY,
+      responseBody.getBytes(UTF_8), UTF_8);
   }
 
   private static KeycloakClientProperties keycloakClientProperties() {

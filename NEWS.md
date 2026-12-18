@@ -25,6 +25,7 @@
 * Use `KC_CLIENT_TLS_*` environment variables in the JWKS client (APPPOCTOOL-104)
 * Remove references to usage regular keyword using tenant keyword for applications scope (EUREKA-938)
 * Use spring-boot-starter-parent versions (APPPOCTOOL-117)
+* Return 401 instead of 500 when Keycloak rejects an expired or invalid token with `400 invalid_grant` or `invalid_token` during permission evaluation (APPPOCTOOL-121)
 -------
 
 ## Version `v4.0.0` (14.04.2026)
