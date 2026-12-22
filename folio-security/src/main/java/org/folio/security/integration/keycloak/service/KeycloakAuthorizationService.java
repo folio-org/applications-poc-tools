@@ -11,6 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -31,15 +32,20 @@ import org.springframework.security.web.authentication.preauth.PreAuthenticatedA
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @Log4j2
 @RequiredArgsConstructor
 public class KeycloakAuthorizationService extends AbstractAuthorizationService {
 
+  private static final Set<String> INVALID_TOKEN_ERRORS = Set.of("invalid_grant", "invalid_token");
+
   private final KeycloakProperties properties;
   private final KeycloakAuthClient keycloakClient;
   private final RoutingEntryMatcher routingEntryMatcher;
   private final JsonWebTokenParser jsonWebTokenParser;
+  private final ObjectMapper objectMapper;
 
   @Override
   public Authentication authorize(HttpServletRequest request, String token) {
@@ -81,6 +87,30 @@ public class KeycloakAuthorizationService extends AbstractAuthorizationService {
       throw new ForbiddenException("Access forbidden", e);
     } catch (HttpClientErrorException.Unauthorized e) {
       throw new NotAuthorizedException("Not authorized", e);
+    } catch (HttpClientErrorException.BadRequest e) {
+      if (isInvalidTokenResponse(e)) {
+        throw new NotAuthorizedException("Not authorized", e);
+      }
+      throw e;
+    }
+  }
+
+  /**
+   * Checks if Keycloak rejected the bearer token itself. Since Keycloak 26.6.2 such a rejection is returned as
+   * {@code 400 invalid_grant} instead of {@code 401}.
+   */
+  private boolean isInvalidTokenResponse(HttpClientErrorException.BadRequest exception) {
+    var body = exception.getResponseBodyAsString();
+    if (body.isBlank()) {
+      return false;
+    }
+
+    try {
+      var error = objectMapper.readTree(body).path("error").asString("");
+      return INVALID_TOKEN_ERRORS.contains(error);
+    } catch (JacksonException e) {
+      log.debug("Failed to parse Keycloak authorization error response", e);
+      return false;
     }
   }
 
